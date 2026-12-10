@@ -2,11 +2,12 @@
 #define CHUNK_H
 
 #include<glad/glad.h>
-#include<GLFW/glfw3.h>
 #include<glm/glm.hpp>
 #include<glm/gtc/matrix_transform.hpp>
 #include<glm/gtc/type_ptr.hpp>
 #include<math.h>
+
+#include"FastNoise.h"
 
 #include"Block.h"
 #include"MeshBuilder.h"
@@ -16,6 +17,8 @@
 
 const int CHUNK_SIZE    = 16;
 const int CHUNK_HEIGHT  = 128;
+const int BASE_Y        = 40;
+const float AMPLITUDE   = 35.0f;
 
 class World;
 
@@ -37,12 +40,10 @@ struct Chunk{
 
     //void updateMesh(  std::vector<float>& vertices,
     //                std::vector<unsigned int>& indices);
-    void generate();
+    void generate(const FastNoise& noiseMap);
     void updateMesh(const World& world);
     void draw();
 
-
-                    // Chunk.h
     BlockType getBlock(int x, int y, int z) const;
     void setBlock(int x, int y, int z, BlockType t);
     static bool inBounds(int x, int y, int z){

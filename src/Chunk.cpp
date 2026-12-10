@@ -4,44 +4,29 @@
 Chunk::Chunk(glm::ivec2 coord){
     this->worldPos  = coord;
     this->localPos  = glm::ivec3(coord.x * CHUNK_SIZE, 0, coord.y * CHUNK_SIZE);
-    generate();
 }
 
-void Chunk::generate(){
-    for(int x = 0; x < CHUNK_SIZE; x++)
-        for(int y = 0; y < CHUNK_HEIGHT; y++)
-            for(int z = 0; z < CHUNK_SIZE; z++){
-                if(y <= 12)      blocks[x][y][z] = STONE;
-                else if(y <= 14) blocks[x][y][z] = DIRT;
-                else if(y == 15) blocks[x][y][z] = GRASS;
-                else             blocks[x][y][z] = AIR;
-            }
-}
+void Chunk::generate(const FastNoise& noiseMap){
+    for(int x = 0; x < CHUNK_SIZE; x++){
+        for(int z = 0; z < CHUNK_SIZE; z++){
+            int wx = localPos.x + x;
+            int wz = localPos.z + z;
 
-/*
-Chunk::Chunk(){
-    const float cx = 7.5f, cy = 7.5f, cz = 7.5f; 
-    const float radius = 8.0f;                   
+            float n = noiseMap.GetNoise((float)wx, (float)wz);
+            n = (n + 1.0f) * 0.5f;
 
-    for(int x = 0; x < 16; x++){
-        for(int y = 0; y < 16; y++){
-            for(int z = 0; z < 16; z++){
-                float dx = x - cx;
-                float dy = y - cy;
-                float dz = z - cz;
-                float distSq = dx*dx + dy*dy + dz*dz;
+            int height = BASE_Y + (int)(n * AMPLITUDE);
+            if(height > CHUNK_HEIGHT) height = CHUNK_HEIGHT;
 
-                if(distSq <= radius * radius){
-                    if(y <= 8) this->blocks[x][y][z] = DIRT;
-                    else if(y <= 15 && y >= 9) this->blocks[x][y][z] = GRASS;
-                } else {
-                    this->blocks[x][y][z] = AIR;
-                }
+            for(int y = 0; y < CHUNK_HEIGHT; y++){
+                if(y > height)          blocks[x][y][z] = AIR;
+                else if(y == height)    blocks[x][y][z] = GRASS;
+                else if(y > height - 4) blocks[x][y][z] = DIRT;
+                else                    blocks[x][y][z] = STONE;
             }
         }
     }
 }
-*/
 
 BlockType Chunk::getBlock(int x, int y, int z) const {
     if(!inBounds(x,y,z)) return AIR;
@@ -50,23 +35,6 @@ BlockType Chunk::getBlock(int x, int y, int z) const {
 void Chunk::setBlock(int x, int y, int z, BlockType t){
     if(inBounds(x,y,z)) blocks[x][y][z] = t;
 }
-
-/*
-void Chunk::updateMesh(std::vector<float>& vertices, std::vector<unsigned int>& indices){
-    for(int x=0;x<CHUNK_SIZE;x++) for(int y=0;y<CHUNK_HEIGHT;y++) for(int z=0;z<CHUNK_SIZE;z++){
-        if(blocks[x][y][z] == AIR) continue;
-        bool faces[6] = {
-            getBlock(x,y+1,z) == AIR, // top
-            getBlock(x,y-1,z) == AIR, // bottom
-            getBlock(x,y,z-1) == AIR, // north
-            getBlock(x,y,z+1) == AIR, // south
-            getBlock(x+1,y,z) == AIR, // east
-            getBlock(x-1,y,z) == AIR  // west
-        };
-        addCube(vertices, indices, glm::ivec3(x + this->pos.x, y + this->pos.y, z + this->pos.z), blocks[x][y][z], faces);
-    }
-}
-*/
 
 void Chunk::updateMesh(const World& world){
     std::vector<float> vertices;

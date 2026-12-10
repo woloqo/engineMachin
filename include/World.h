@@ -31,6 +31,7 @@ public:
 
 private:
     std::unordered_map<glm::ivec2, std::unique_ptr<Chunk>, IVec2Hash> chunks;
+    FastNoise noiseMap;
 
     Chunk* getChunk(glm::ivec2 c) const;
     void markDirty(glm::ivec2 c);

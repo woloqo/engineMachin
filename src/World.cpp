@@ -8,10 +8,19 @@ static int floorDiv(int a, int b){   // b > 0
 }
 
 World::World(int n){
+    //noise for map generator
+    noiseMap.SetSeed(1337);
+    noiseMap.SetNoiseType(FastNoise::SimplexFractal);
+    noiseMap.SetFrequency(0.008f);
+    noiseMap.SetFractalOctaves(5);
+    noiseMap.SetFractalLacunarity(2.0f);
+    noiseMap.SetFractalGain(0.5f);
+
     for(int x = 0; x < n; x++)
         for(int z = 0; z < n; z++){
             glm::ivec2 c(x, z);
             chunks[c] = std::make_unique<Chunk>(c);
+            chunks[c]->generate(noiseMap);
         }
     update();
 }

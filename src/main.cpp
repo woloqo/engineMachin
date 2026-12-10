@@ -23,7 +23,7 @@
 #include"../include/Chunk.h"
 #include"../include/World.h"
 
-const char *defaultVertPath		= RES_PATH "/shaders/default.vert";
+const char *defaultVertPath		= RES_PATH  "/shaders/default.vert";
 const char *defaultFragPath 	= RES_PATH "/shaders/default.frag";
 
 const char *textVertPath 		= RES_PATH "/shaders/text.vert";
@@ -48,7 +48,7 @@ bool constrainPitch		= true;
 float deltaTime 		= 0.0f;
 float lastX = windowWidth/2, lastY = windowHeight/2;
 
-Camera camera = Camera(glm::vec3(8.0f, 18.0f, 8.0f), glm::vec3(0));
+Camera camera = Camera(glm::vec3(32.0f, 70.0f, 32.0f), glm::vec3(0));
 
 void key_callback(GLFWwindow *w, int key, int scancode, int action, int mods){
 	if(key == GLFW_KEY_ESCAPE && action == GLFW_RELEASE){
@@ -150,36 +150,7 @@ int main(){
 
 	Shader shaderProgram(defaultVertPath, defaultFragPath);
 
-	std::vector<float> vertices;
-  	std::vector<unsigned int> indices;
-	/*
-  	addCube(vertices, indices, {0, 1, -1}, GRASS);
-	addCube(vertices, indices, {0, 1,  1}, GRASS);
-	addCube(vertices, indices, {0, 2, -1}, GRASS);
-	addCube(vertices, indices, {0, 2,  1}, GRASS);
-
-	addCube(vertices, indices, {0, -2,  0}, GRASS);
-	addCube(vertices, indices, {0, -2, -1}, GRASS);
-	addCube(vertices, indices, {0, -2,  1}, GRASS);
-	addCube(vertices, indices, {0, -1, -2}, GRASS);
-	addCube(vertices, indices, {0, -1,  2}, GRASS);
-	*/
-
-	std::unique_ptr<World> world = std::make_unique<World>(5);
-
-	/*
-	VAO VAO1;
-	VAO1.Bind();
-
-	VBO VBO1(vertices.data(), vertices.size() * sizeof(float));
-	EBO EBO1(indices.data(),  indices.size()  * sizeof(unsigned int));
-
-	VAO1.LinkVBO(VBO1, 0);
-
-	VAO1.Unbind();
-	VBO1.Unbind();
-	EBO1.Unbind();
-	*/
+	std::unique_ptr<World> world = std::make_unique<World>(32);
 
 	Texture atlas("atlas", atlasPath);
 
@@ -218,7 +189,7 @@ int main(){
 
 		//model = glm::rotate(model, (float)glfwGetTime() * glm::radians(50.0f), glm::vec3(0.5f, 1.0f, 0.0f));  
 		camera.view = glm::lookAt(camera.position, camera.position + camera.front, camera.up);
-		proj = glm::perspective(glm::radians(camera.fovInDegrees), (float)windowWidth/(float)windowHeight, 0.1f, 100.0f);
+		proj = glm::perspective(glm::radians(camera.fovInDegrees), (float)windowWidth/(float)windowHeight, 0.1f, 300.0f);
 
 		int modelLoc = glGetUniformLocation(shaderProgram.ID, "model");
 		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(model));
@@ -262,8 +233,6 @@ int main(){
 	world.reset();
 	atlas.Delete();
 	text.Delete();
-
-	shaderProgram.Delete();
 
 	shaderProgram.Delete();
 
