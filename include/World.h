@@ -4,12 +4,16 @@
 #include <unordered_map>
 #include <memory>
 #include <climits>
+#include <cmath>
+#include <queue>
 #include <glm/glm.hpp>
 #include "Chunk.h"
 #include "Block.h"
 #include "FastNoise.h"
 
 const int WORLD_SIZE = 3;
+const int CHUNK_LOAD_PER_FRAME = 4;
+const int RENDER_DISTANCE = 8;
 
 struct IVec2Hash{
     size_t operator()(const glm::ivec2& v) const {
@@ -22,10 +26,16 @@ public:
     BlockType getBlock(int wx, int wy, int wz) const;
     void setBlock(int wx, int wy, int wz, BlockType t);
 
-    void update(int maxPerFrame = INT_MAX);   // remalla chunks sucios
+    void update(const glm::vec3& playerPos);
     void render();
 
-    World(int n);
+    glm::ivec2 worldToChunk(const glm::vec3& position);
+    void markNeighborsDirty(glm::ivec2 c);
+
+    void unloadChunk(glm::ivec2 c);
+    void loadChunk(glm::ivec2 c);
+
+    World();
 
     void generateWorld();
 
@@ -35,6 +45,13 @@ private:
 
     Chunk* getChunk(glm::ivec2 c) const;
     void markDirty(glm::ivec2 c);
+
+    glm::ivec2 lastPlayerChunkPos = {0, 0};
+    bool initialized = false;
+
+    std::deque<glm::ivec2> loadQueue;
+    std::deque<glm::ivec2> unloadQueue;
+    std::deque<glm::ivec2> meshQueue;
 };
 
 #endif

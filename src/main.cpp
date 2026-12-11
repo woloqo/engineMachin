@@ -150,7 +150,7 @@ int main(){
 
 	Shader shaderProgram(defaultVertPath, defaultFragPath);
 
-	std::unique_ptr<World> world = std::make_unique<World>(32);
+	std::unique_ptr<World> world = std::make_unique<World>();
 
 	Texture atlas("atlas", atlasPath);
 
@@ -201,7 +201,7 @@ int main(){
 		glUniformMatrix4fv(projLoc, 1, GL_FALSE, glm::value_ptr(proj));
 
 		//glDrawElements(GL_TRIANGLES, (GLsizei)indices.size(), GL_UNSIGNED_INT, 0);
-		world->update(4);
+		world->update(camera.position);
 		world->render();
 
 		double currentTime = glfwGetTime();
